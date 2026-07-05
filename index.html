@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weave G-code Post-Processor</title>
+<style>
+  :root {
+    --bg: #14151a; --panel: #1d1f26; --border: #2c2f38;
+    --text: #e5e7eb; --muted: #9ca3af; --accent: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex;
+    font: 14px/1.45 system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  aside {
+    width: 300px; flex: none; padding: 16px; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  h1 { font-size: 16px; margin: 0; }
+  h1 small { display: block; color: var(--muted); font-weight: normal; font-size: 12px; margin-top: 2px; }
+  main { flex: 1; position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .param { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .param span { color: var(--muted); }
+  input[type=number], select {
+    width: 108px; padding: 4px 6px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+  input[type=file] { display: none; }
+  .btn {
+    display: block; width: 100%; text-align: center; padding: 8px;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b1020; font-weight: 600; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  #status { font-size: 12px; color: var(--muted); min-height: 3em; }
+  #status.error { color: #f87171; }
+  #drop-hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 15px; pointer-events: none; text-align: center; padding: 0 40px;
+  }
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .range-row span { color: var(--muted); font-size: 12px; width: 60px; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
+  .legend-bar { height: 8px; border-radius: 4px; background: linear-gradient(to right, #3b82f6, #ef4444); }
+  .legend-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<aside>
+  <h1>Weave post-processor
+    <small>constant-thickness weave toolpaths for clay, after
+      <a href="https://handandmachine.org/index.php/2023/10/22/weaveslicer/" style="color:var(--accent)">WeaveSlicer</a></small>
+  </h1>
+
+  <label class="btn" for="file-input">Open G-code…</label>
+  <input type="file" id="file-input" accept=".gcode,.gco,.g,.txt">
+
+  <fieldset>
+    <legend>Weave parameters</legend>
+    <div id="params"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Preview</legend>
+    <div class="range-row"><span>from layer</span><input type="range" id="layer-lo" min="0" max="500" value="0"></div>
+    <div class="range-row"><span>to layer</span><input type="range" id="layer-hi" min="0" max="500" value="500" data-untouched="true"></div>
+    <label class="check"><input type="checkbox" id="show-original" checked> show original path</label>
+    <div class="legend-bar"></div>
+    <div class="legend-labels"><span>vertical wall</span><span>max wall angle</span></div>
+  </fieldset>
+
+  <button class="btn primary" id="download" disabled>Download woven G-code</button>
+  <div id="status">Slice with <b>1 perimeter, 0 top layers, no infill</b> (spiral vase OFF),
+    then drop the .gcode here.</div>
+</aside>
+<main>
+  <canvas id="canvas"></canvas>
+  <div id="drop-hint">Drop a PrusaSlicer .gcode file anywhere<br>(single external perimeter, verbose G-code)</div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
